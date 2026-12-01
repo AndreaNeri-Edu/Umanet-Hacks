@@ -330,6 +330,61 @@ function uhSyncAnswerButtons() {
 }
 
 /* ---------------------------------------------------------------
+   Navbar ottimizzata: niente link ripetuti
+   - schermi larghi senza sidebar di corso: il bottone Menu sparisce
+     (i link sono già al centro)
+   - menu utente: solo Profilo + Esci (i duplicati restano solo su
+     schermi stretti dentro un corso, dove nessun altro menu li offre)
+   --------------------------------------------------------------- */
+function uhSyncNav() {
+  const header = document.querySelector('header.site-navbar');
+  if (!header) return;
+  // Classe sempre aggiornata: la sidebar di corso c'è solo in certe pagine
+  document.documentElement.classList.toggle(
+    'uh-nav-course', !!document.getElementById('course-navigation-mobile'));
+  if (header.dataset.uhNav) return;
+  header.dataset.uhNav = '1';
+
+  const userMenu = header.querySelector('.navbar-end ul.dropdown-content');
+  if (userMenu && userMenu.previousElementSibling) {
+    userMenu.previousElementSibling.classList.add('uh-nav-profile-trigger');
+  }
+
+  // Link duplicati nel menu utente (già al centro / nel Menu)
+  header.querySelectorAll('.navbar-end ul.dropdown-content li').forEach(li => {
+    const h = (li.querySelector('a') || {}).getAttribute?.('href');
+    if (h === '/course/' || h === '/students/courses/') li.classList.add('uh-nav-dup');
+  });
+  // Profilo è già nel menu utente: via dal Menu a tendina
+  header.querySelectorAll('.navbar-start ul.menu li').forEach(li => {
+    const h = (li.querySelector('a') || {}).getAttribute?.('href') || '';
+    if (h.startsWith('/profiles/')) li.classList.add('uh-nav-dup-always');
+  });
+
+  // "Menu" → icona hamburger (l'aria-label resta)
+  const menuBtn = header.querySelector('.navbar-start button[aria-label^="Mostra"]');
+  if (menuBtn) {
+    menuBtn.classList.add('uh-nav-menu-btn');
+    menuBtn.title = 'Menu';
+    menuBtn.innerHTML =
+      '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" ' +
+      'stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+  }
+
+  // "Esci" dentro il menu utente (il form con il CSRF viene spostato, non copiato)
+  const form = header.querySelector('.navbar-end form[action*="logout"]');
+  const dd = header.querySelector('.navbar-end ul.dropdown-content');
+  if (form && dd) {
+    const li = document.createElement('li');
+    li.className = 'uh-nav-logout';
+    li.appendChild(form);
+    dd.appendChild(li);
+    const b = form.querySelector('button');
+    if (b) { b.className = 'uh-logout-btn'; b.textContent = 'Esci'; }
+  }
+}
+
+/* ---------------------------------------------------------------
    Apri risorse → tendina: "Apri risorse" (nuova scheda) / "Affianca"
    --------------------------------------------------------------- */
 function uhEnhanceResourceButton() {
@@ -420,6 +475,7 @@ function uhEnhanceResourceButton() {
 uhEnhanceResourceButton();
 
 uhSyncAnswerButtons();
+uhSyncNav();
 
 // Aggiornamenti dinamici del sito (stesso schema di initTaskTracker)
 let uhScheduled = false;
@@ -430,5 +486,6 @@ new MutationObserver(() => {
     uhScheduled = false;
     uhSyncAnswerButtons();
     uhEnhanceResourceButton();
+    uhSyncNav();
   });
 }).observe(document.body, { childList: true, subtree: true });

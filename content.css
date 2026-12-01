@@ -226,3 +226,41 @@ html.uh-has-bg body {
 }
 .uh-answer-full table { margin: 0 0 0.6em; border-collapse: collapse; display: block; overflow-x: auto; }
 .uh-answer-full th, .uh-answer-full td { padding: 4px 8px; border: 1px solid rgba(127, 127, 127, 0.4); }
+
+
+/* ---------- Navbar ottimizzata ---------- */
+/* Duplicati: nascosti, tranne su schermi stretti dentro un corso */
+.uh-nav-dup { display: none !important; }
+@media (max-width: 63.99rem) {
+  html.uh-nav-course .uh-nav-dup { display: list-item !important; }
+}
+.uh-nav-dup-always { display: none !important; }
+
+/* Schermi larghi senza sidebar di corso: i link sono già al centro */
+@media (min-width: 64rem) {
+  html:not(.uh-nav-course) header.site-navbar .uh-nav-menu-btn { display: none; }
+}
+.uh-nav-menu-btn { padding-inline: 0.6rem; }
+
+/* Arrotonda il pulsante del profilo al passaggio del puntatore */
+.uh-nav-profile-trigger { border-radius: 0.75rem; }
+
+/* "Esci" come voce del menu utente */
+.uh-nav-logout {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(127, 127, 127, 0.3);
+}
+.uh-nav-logout > form { display: block; padding: 0; }
+.uh-logout-btn {
+  display: block;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  font: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+.uh-logout-btn:hover { background: var(--uh-tint); }
